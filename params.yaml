@@ -1,0 +1,43 @@
+# ============================================================
+# params.yaml — Text Summarization Training Hyperparameters
+# ============================================================
+
+TrainingArguments:
+  # --- Model selection ---
+  # Option A (FAST, recommended for Colab): ~3x faster than PEGASUS
+  model_name: "sshleifer/distilbart-cnn-12-6"
+
+  # Option B (Original PEGASUS — much slower):
+  # model_name: "google/pegasus-cnn_dailymail"
+
+  # --- Output ---
+  output_dir: artifacts/model_trainer/summarizer-model
+
+  # --- Training schedule ---
+  num_train_epochs: 1
+  per_device_train_batch_size: 2          # safe for Colab T4; reduce to 1 if OOM
+  per_device_eval_batch_size: 2
+
+  # --- Optimization ---
+  warmup_steps: 200
+  weight_decay: 0.01
+  fp16: true                              # GPU half-precision — ~30% speedup on Colab
+
+  # --- Gradient accumulation (simulates larger batch without OOM) ---
+  gradient_accumulation_steps: 8         # effective batch = 2 * 8 = 16
+
+  # --- Checkpointing (CRITICAL for Colab — prevents losing work) ---
+  save_strategy: "steps"
+  save_steps: 500
+  save_total_limit: 2                     # keeps only last 2 checkpoints to save disk
+
+  # --- Evaluation & logging ---
+  evaluation_strategy: "steps"
+  eval_steps: 500
+  logging_steps: 50
+  load_best_model_at_end: true
+  metric_for_best_model: "eval_loss"
+
+  # --- Resume from checkpoint if Colab disconnects ---
+  # Set resume_from_checkpoint: "latest" to auto-resume
+  resume_from_checkpoint: null
